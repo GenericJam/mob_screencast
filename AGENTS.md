@@ -107,3 +107,13 @@ Canonical process in [`~/code/mob/RELEASE.md`](../mob/RELEASE.md). mob_screencas
 * `@version` in `mix.exs` is the trigger. Push to master, GH Actions handles tag / GitHub release / Hex publish, signed with the shared mob first-party key.
 * Do NOT bump without a green device build and explicit permission.
 * **Never ship without a device build on both platforms** — the encoder paths (`MediaCodec` on Android, `VideoToolbox` on iOS) are genuinely different code, and simulators lie about screen-capture behaviour. Kevin has a Moto G Power 5G 2024 and an iPhone SE for device verification.
+
+## Observing a running app (Insider)
+
+When a problem shows up only while the plugin runs inside an app (a reply that never arrives, a crash in a callback, a process that stalls or a mailbox that grows), observe the host app's dev node with [Insider](https://hexdocs.pm/insider) instead of guessing from the code:
+
+1. Install the CLI once: `mix escript.install hex insider_lab`, and put Mix's escripts directory on `PATH`.
+2. In the host app (e.g. `~/code/mob_plugin_demo`), deploy a dev build with `mix mob.deploy`. The app needs no Insider dependency or config: mob_dev 0.7.37 or later marks dev builds as development (Insider only observes development nodes) and release builds as production. On Android, run `mix mob.connect --no-iex` first.
+3. In the host app, `mix mob.insider` (mob_dev 0.7.37 or later) prints the node, the cookie file and the commands. The loop: `capabilities --load`, `start --component logger`, `mark`, exercise the plugin on the device, `digest --since-mark --human`, `stop`.
+
+iOS simulators and Android devices only: a physical iPhone's node isn't on this Mac's loopback, and `insider-lab` refuses it. Release builds (`mix mob.release`) are refused too. Full walkthrough: [Observing a running app with Insider](https://hexdocs.pm/mob/agentic_coding.html#observing-a-running-app-with-insider).
